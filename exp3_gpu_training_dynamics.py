@@ -12,7 +12,7 @@ models with the bounds of Theorems 1-3.
       sqrt(Delta_3) + response >= sqrt(1/15), and the bound of Eq. (17),
       Delta_3 >= Phi(Lambda_vis), on every record. Two controls without
       conflict are trained as well: the first-loop indicator and the
-      initialization z^0 = 1/2 (Subsection 5.1).
+      initialization z^0 = 1/2 (Subsection 4.1).
 
   3B. Copying task (r in {2, 3}, width-16(r+1) block). The supervised prefix K
       runs over 1, ..., r+2 with ten seeds each on rings of length n = r+2.

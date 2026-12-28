@@ -3,9 +3,9 @@
   4A. The cubic 3 L (L - 1)^2 = 5 and its real root L_* = 1.92941823..., with
       exact rational checks of the table of Eq. (18) just below and just above
       the root, and at L = 2, where Delta_3 = 17/1131.
-  4B. Remark 1: A_4(z^0) >= 1/12 for constant initial states. Exact values are
+  4B. Remark 2: A_4(z^0) >= 1/12 for constant initial states. Exact values are
       1/12 for z^0 in {0, 1/2}, 41/252 for z^0 = +-1, and 11/60 for z^0 = +-2.
-  4C. Remark 2: the reset perturbation supported on the coordinates {i, i-1}
+  4C. Remark 1: the reset perturbation supported on the coordinates {i, i-1}
       with E_i true. Its RMS norm stays below sqrt(Delta_3). The script
       measures the one-step response for L in {2, 4, 8, 16, 32, 64} on the
       width-32 block of Proposition 3 and on the McShane extension of
@@ -107,7 +107,7 @@ results["4A_cubic_threshold"] = {
 print(f"4A passed: L_* = {L_star:.12f}, L=2 exact Delta_3 = {gap_L2} = {float(gap_L2):.8f}")
 
 # ==============================================================================
-# 4B. Remark 1: A_4 for constant initial states (three-predecessor sum, n = 5)
+# 4B. Remark 2: A_4 for constant initial states (three-predecessor sum, n = 5)
 # ==============================================================================
 expected_A4 = {
     "0": Q(1, 12),

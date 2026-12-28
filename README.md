@@ -9,7 +9,7 @@ The paper characterizes when a weight-shared update trained against the final ta
 - Python 3.10 or later
 - PyTorch (float64 is used throughout), NumPy, SciPy, Matplotlib
 
-`verify_exact.py` needs only the Python standard library. The software versions used for the reported numbers are listed in Subsection 4.3 of the paper. The verification scripts and `exp1`, `exp2` and `exp4` run on a CPU in a few minutes. `exp3` trains 60 small models for the scalar task and 90 for the copying task, `exp5` trains 192 and 90, and both use a GPU when one is available.
+`verify_exact.py` needs only the Python standard library. The software versions used for the reported numbers are listed in Section 5 of the paper. The verification scripts and `exp1`, `exp2` and `exp4` run on a CPU in a few minutes. `exp3` trains 60 small models for the scalar task and 90 for the copying task, `exp5` trains 192 and 90, and both use a GPU when one is available.
 
 ## Usage
 
@@ -35,7 +35,7 @@ python generate_figures.py
 |---|---|---|
 | `verify_exact.py` | Exact rational enumeration: $A_3 = 1/15$, $\Pr(E) = 1/4$, the 28-row table of Eq. (18) with secant gain $L$ and excess risk $\Phi(L)$, and the copying rules $f_\pm$ for $r = 1,\dots,5$ | Proposition 2, Theorems 2 and 3 |
 | `verify_network.py` | Width-32 looped Transformer realizing the table of Eq. (18), and width-$16(r+1)$ copying blocks, in float64 | Proposition 3, Theorem 3, Table 1 |
-| `exp1_exact_and_bounds.py` | $A_2 = 0$; third-loop error $1/4$; $A_4 = 1/12$ for three-term summation; first-loop indicator; constants $\alpha_K(G)$, $\beta_K(G)$; numerical minimization below the threshold; McShane extension | Proposition 2, Remark 1, Corollary 1, Eq. (19), Subsection 5.1 |
+| `exp1_exact_and_bounds.py` | $A_2 = 0$; third-loop error $1/4$; $A_4 = 1/12$ for three-term summation; first-loop indicator; constants $\alpha_K(G)$, $\beta_K(G)$; numerical minimization below the threshold; McShane extension | Proposition 2, Remark 2, Corollary 1, Eq. (19), Subsection 4.1 |
 | `exp2_perturbation_and_network.py` | Table 1 with $L = 64$ added; ring lengths $n \in \{4,6,8,10\}$; responses to the reference pullback and to Gaussian noise of equal RMS norm; copying blocks unrolled to depth 20 | Table 1, Theorems 1 and 3 |
 | `exp3_gpu_training_dynamics.py` | AdamW training on scalar summation (48 runs, 84 evaluation records, and two controls) and on copying with supervised prefix $K = 1,\dots,r+2$ | Figures 1 and 2 |
 | `exp4_ring_reset_and_threshold.py` | Threshold $3L(L-1)^2 = 5$, $L_* \approx 1.92941823$; exact check at $L = 2$; $A_4$ for several constant initial states; whole-ring reset perturbation against random directions of equal norm | Theorem 2, Remarks 1 and 2 |

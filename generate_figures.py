@@ -58,7 +58,11 @@ cor1_coarse = (1.0 / 15.0) / ((1.0 + np.sqrt(2.0) * L_grid_all) ** 2)
 L_const = [r["L"] for r in exp4["4C_whole_ring_reset_vs_random"]]
 d3_const = [phi_curve(float(lv)) for lv in L_const]
 
-gpu_all = exp3["3A_scalar_sum_gpu_training"]["final_models"] + exp3["3A_scalar_sum_gpu_training"]["trajectory_snapshots"]
+# The snapshot taken at the last step coincides with the final model of the
+# same run, so only the earlier snapshots are added to the final models.
+gpu_final = exp3["3A_scalar_sum_gpu_training"]["final_models"]
+gpu_ckpt = [r for r in exp3["3A_scalar_sum_gpu_training"]["trajectory_snapshots"] if r["step"] < 2500]
+gpu_all = gpu_final + gpu_ckpt
 gpu_L = [r["Lambda_vis"] for r in gpu_all if 0.8 <= r["Lambda_vis"] <= 80.0 and r["Delta3"] > 1e-6]
 gpu_D3 = [r["Delta3"] for r in gpu_all if 0.8 <= r["Lambda_vis"] <= 80.0 and r["Delta3"] > 1e-6]
 
@@ -124,7 +128,7 @@ def plot_fig1(lang="en"):
     ax1.scatter(
         gpu_L, gpu_D3, marker="o", s=20, facecolor="#4d4d4d", edgecolor="none", alpha=0.65,
         zorder=5,
-        label="AdamW 训练模型与轨迹点 (84 组)" if is_zh else "AdamW-trained Transformers (84 models)"
+        label=f"AdamW 训练：{len(gpu_final)} 个最终模型与 {len(gpu_ckpt)} 个检查点" if is_zh else f"AdamW training: {len(gpu_final)} final models, {len(gpu_ckpt)} checkpoints"
     )
 
     ax1.set_xscale("log")
@@ -148,7 +152,7 @@ def plot_fig1(lang="en"):
     )
     ax2.plot(
         c_rho, c_reset_lb, color="#d6604d", lw=1.5, ls="-",
-        label=r"整环重置下界 (注 2)" if is_zh else r"Whole-ring reset bound (Remark 2)"
+        label=r"整环重置下界 (注 1)" if is_zh else r"Whole-ring reset bound (Remark 1)"
     )
     ax2.scatter(
         c_rho, c_reset_net, marker="*", s=100, facecolor="#ffd92f", edgecolor="#7f0000",

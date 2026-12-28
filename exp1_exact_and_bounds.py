@@ -3,9 +3,9 @@
   1A. Two-predecessor ring sum (n = 4, 5, 6): B_2 = 1/2, B_3 = 1/3, A_2 = 0,
       A_3 = 1/15; third-loop error 1/4 for the rule of Proposition 2; A_K = 0
       under the initialization z^0 = 1/2.
-  1B. Three-predecessor ring sum of Remark 1 (n = 5, 6): A_4 = 1/12 for
+  1B. Three-predecessor ring sum of Remark 2 (n = 5, 6): A_4 = 1/12 for
       z^0 in {0, 1/2, 3/7}, split into within-loop and cross-loop parts.
-  1C. First-loop indicator of Subsection 5.1: Delta_K = 0 for all K <= 6.
+  1C. First-loop indicator of Subsection 4.1: Delta_K = 0 for all K <= 6.
   1D. Finite-depth constants alpha_K(G), beta_K(G) of Corollary 1, and the
       resulting bound A_3 / alpha_3(sqrt(2) L)^2 next to Phi(L) of Theorem 2.
   1E. Threshold L_* of the table of Eq. (18), a numerical minimization of
@@ -128,7 +128,7 @@ results["1A_two_predecessor_sum"] = res_1a
 print("1A passed:", res_1a)
 
 # ==============================================================================
-# 1B. Remark 1: Three-predecessor sum Y_i = x_{i-1} + x_{i-2} + x_{i-3}, n >= 5
+# 1B. Remark 2: Three-predecessor sum Y_i = x_{i-1} + x_{i-2} + x_{i-3}, n >= 5
 # ==============================================================================
 res_1b = {}
 for n in (5, 6):
@@ -159,7 +159,7 @@ results["1B_three_predecessor_sum_remark1"] = res_1b
 print("1B passed: A_1=A_2=A_3=0, A_4=1/12 independent of z0 in {0, 1/2, 3/7}")
 
 # ==============================================================================
-# 1C. Subsection 5.1: a first-loop indicator removes the conflict
+# 1C. Subsection 4.1: a first-loop indicator removes the conflict
 # ==============================================================================
 def clock_rule(x, a, z_self, z_prev, is_first_lap):
     if is_first_lap:
