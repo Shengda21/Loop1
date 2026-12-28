@@ -9,7 +9,7 @@ The paper proves lower bounds on the excess training risk and on the one-step st
 - Python 3.10 or later
 - PyTorch (float64 is used throughout), NumPy, SciPy, Matplotlib
 
-`verify_exact.py` needs only the Python standard library. The reported numbers were obtained with PyTorch 2.7.1. Every script except `exp3_gpu_training_dynamics.py` runs on a CPU in a few minutes; `exp3` trains 60 small models for the scalar task and 90 for the copying task and uses a GPU when one is available.
+`verify_exact.py` needs only the Python standard library. The software versions used for the reported numbers are listed in Subsection 4.3 of the paper. Every script except `exp3_gpu_training_dynamics.py` runs on a CPU in a few minutes; `exp3` trains 60 small models for the scalar task and 90 for the copying task and uses a GPU when one is available.
 
 ## Usage
 
