@@ -1,15 +1,15 @@
 # Loop1
 
-Code for the paper *Training error and state sensitivity in looped Transformers under repeated final-target supervision*.
+Code for the paper *Realizability and state sensitivity of looped Transformers under repeated final-target supervision*.
 
-The paper proves lower bounds on the excess training risk and on the one-step state sensitivity of a weight-shared update trained against the final target at every loop. The scripts here recompute the exact quantities in the paper, build the Transformer constructions used in the proofs, and run the training experiments behind Table 1 and Figures 1 and 2. Symbols and equation numbers follow the paper.
+The paper characterizes when a weight-shared update trained against the final target at every loop can meet the targets of all loops, and proves lower bounds on its excess risk and on its one-step response to state perturbations when it cannot. The scripts here recompute the exact quantities in the paper, build the Transformer constructions used in the proofs, and run the training experiments behind Tables 1 and 2 and Figures 1 and 2. Symbols and equation numbers follow the paper.
 
 ## Requirements
 
 - Python 3.10 or later
 - PyTorch (float64 is used throughout), NumPy, SciPy, Matplotlib
 
-`verify_exact.py` needs only the Python standard library. The software versions used for the reported numbers are listed in Subsection 4.3 of the paper. Every script except `exp3_gpu_training_dynamics.py` runs on a CPU in a few minutes; `exp3` trains 60 small models for the scalar task and 90 for the copying task and uses a GPU when one is available.
+`verify_exact.py` needs only the Python standard library. The software versions used for the reported numbers are listed in Subsection 4.3 of the paper. The verification scripts and `exp1`, `exp2` and `exp4` run on a CPU in a few minutes. `exp3` trains 60 small models for the scalar task and 90 for the copying task, `exp5` trains 192 and 90, and both use a GPU when one is available.
 
 ## Usage
 
@@ -23,10 +23,11 @@ python exp1_exact_and_bounds.py
 python exp2_perturbation_and_network.py
 python exp3_gpu_training_dynamics.py
 python exp4_ring_reset_and_threshold.py
+python exp5_controls_and_same_length.py
 python generate_figures.py
 ```
 
-`exp1`–`exp4` each write a file `<script name>_results.json` to the working directory. `generate_figures.py` reads these four files and writes the figures to `figures/`.
+`exp1`–`exp5` each write a file `<script name>_results.json` to the working directory. `generate_figures.py` reads the files of `exp1`–`exp4` and writes the figures to `figures/`.
 
 ## Scripts
 
@@ -38,6 +39,7 @@ python generate_figures.py
 | `exp2_perturbation_and_network.py` | Table 1 with $L = 64$ added; ring lengths $n \in \{4,6,8,10\}$; responses to the reference pullback and to Gaussian noise of equal RMS norm; copying blocks unrolled to depth 20 | Table 1, Theorems 1 and 3 |
 | `exp3_gpu_training_dynamics.py` | AdamW training on scalar summation (48 runs, 84 evaluation records, and two controls) and on copying with supervised prefix $K = 1,\dots,r+2$ | Figures 1 and 2 |
 | `exp4_ring_reset_and_threshold.py` | Threshold $3L(L-1)^2 = 5$, $L_* \approx 1.92941823$; exact check at $L = 2$; $A_4$ for several constant initial states; whole-ring reset perturbation against random directions of equal norm | Theorem 2, Remarks 1 and 2 |
+| `exp5_controls_and_same_length.py` | Scalar summation under one training protocol for four variants: the baseline, a first-loop indicator, the initial state $z^0 = 1/2$, and one unsupervised state coordinate; copying models unrolled to depth 15 on the training ring and on a ring of length 9 | Table 2, Subsections 4.3 and 5.1 |
 | `generate_figures.py` | Figures 1 and 2 with English and Chinese labels | Figures 1 and 2 |
 
 Scripts and result files use `lap` in some variable names and JSON keys; it denotes one loop of the shared block.
