@@ -211,11 +211,11 @@ def plot_fig2(lang="en"):
         laps_10, hold_mse, marker="o", markersize=5.5, color="#1b7837", lw=2.0,
         label=r"保持最优构造 $f_+$ (任意 $K\geq 1$ 均 $\Delta_K=0$)" if is_zh else r"Holding optimum $f_+$ ($\Delta_K=0$ for all $K\geq 1$)"
     )
-    ax1.axvspan(0.8, 3.2, color="#e0ecf4", alpha=0.45, label=r"前 $r=3$ 圈填充阶段" if is_zh else r"First $r=3$ fill-in laps")
+    ax1.axvspan(0.8, 3.2, color="#e0ecf4", alpha=0.45, label=r"前 $r=3$ 圈填充阶段" if is_zh else r"First $r=3$ fill-in loops")
     ax1.axvline(4.0, color="#555555", lw=1.1, ls=":")
     ax1.text(
         4.14, 1.5e-5,
-        r"首个保持圈 $K_{\min}=r+1=4$" if is_zh else r"First retention lap $K_{\min}=r+1=4$",
+        r"首个保持圈 $K_{\min}=r+1=4$" if is_zh else r"First retention loop $K_{\min}=r+1=4$",
         fontsize=8.5, color="#333333"
     )
 
@@ -224,8 +224,8 @@ def plot_fig2(lang="en"):
     ax1.set_ylim(1e-16, 10.0)
     ax1.set_xticks(range(1, 11))
     ax1.set_xlabel(r"测试展开推理圈数 $t$（长环 $n'=9$）" if is_zh else r"Unrolled inference depth $t$ (on ring length $n'=9$)")
-    ax1.set_ylabel("单圈测试均方误差（对数坐标）" if is_zh else "Per-lap test mean-squared error (log scale)")
-    ax1.set_title(r"(a) 两组总体最优构造在第 $r+1$ 圈分叉 ($r=3$)" if is_zh else r"(a) Constructive optima split at lap $r+1$ ($r=3$, Thm. 3)")
+    ax1.set_ylabel("单圈测试均方误差（对数坐标）" if is_zh else "Per-loop test mean-squared error (log scale)")
+    ax1.set_title(r"(a) 两组总体最优构造在第 $r+1$ 圈分叉 ($r=3$)" if is_zh else r"(a) Constructive optima split at loop $r+1$ ($r=3$, Thm. 3)")
     ax1.grid(True, which="major", ls=":", lw=0.5, alpha=0.6)
     ax1.legend(loc="center right", frameon=True, framealpha=0.93, edgecolor="#cccccc", fontsize=7.9)
 
