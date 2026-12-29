@@ -5,7 +5,7 @@ The proofs are given in full in the paper. This document explains how the formul
 - `verify_exact.py` uses only the Python standard library and works with rational numbers and integer enumeration.
 - `verify_network.py` requires PyTorch. It sets the weights of the shared block by hand and evaluates the block in double precision.
 
-The two scripts are independent. Table 1 of the paper can be recomputed from their output.
+The two scripts are independent. The rows $L = 4, 8, 16, 32$ of Table 2 of the paper can be recomputed from their output; the rows $L = 2$ and $L = 64$ are computed by `exp4` and `exp2`.
 
 ## 1. Rational arithmetic
 
@@ -17,11 +17,11 @@ The two scripts are independent. Table 1 of the paper can be recomputed from the
 
 ## 2. Floating-point evaluation of the attention block
 
-**Network and numerical settings.** The script uses a CPU, PyTorch 2.7.1, double precision, one thread, exact GELU, $\varepsilon = 10^{-5}$ in LayerNorm, and no dropout. The orthonormal directions are differences of adjacent standard basis vectors divided by $\sqrt{2}$. The two active heads add the biases $-\log 3$ and $\log 3$ to the predecessor. Every forward pass receives the unrounded output of the previous loop. No gradient step is taken in either task.
+**Network and numerical settings.** The script uses a CPU, double precision, one thread, exact GELU, $\varepsilon = 10^{-5}$ in LayerNorm, and no dropout. The orthonormal directions are differences of adjacent standard basis vectors divided by $\sqrt{2}$. The two active heads add the biases $-\log 3$ and $\log 3$ to the predecessor. Every forward pass receives the unrounded output of the previous loop. No gradient step is taken in either task.
 
 **Interpolation for the scalar task.** For each $L$ a CPU random generator is initialized with seed 123. It draws 4096 standard normal vectors in the first six directions, and each vector is normalized. The direction whose sorted projections have the largest minimum adjacent gap is selected; this gap is denoted $\pi_{\mathrm{gap}}$. With $\bar\pi_1 = \pi_1 - \pi_{\mathrm{gap}}$, $\bar\pi_j = \pi_{j-1} + (\pi_j - \pi_{j-1})/4$ and $\lambda = 32/\pi_{\mathrm{gap}}$, the linear system of Proposition 3 is solved directly. The script reports the condition number of the interpolation matrix, the error on the table, the deviation of the three-loop free rollout, and the deviation of the training risk. Choosing the projection improves the conditioning in finite precision; the labels are not used for training.
 
-**Reference values.** The 2-norm condition numbers of the four interpolation matrices are about 4319, 5058, 3351 and 5037. The largest absolute difference between the three-loop risk and $1/3 + \Phi(L)$ is about $1.11 \times 10^{-14}$. The scripts assert a trajectory error below $10^{-8}$ for the scalar task and below $10^{-9}$ for the copying task; these thresholds serve to detect implementation differences. The gains in Table 1 come from exact rational pairs of rows. Points that coincide in exact arithmetic are not split into two nearby points to estimate a secant.
+**Reference values.** The values in this paragraph are indicative and change in their last digits with the PyTorch version and the hardware; the software versions used for the numbers in the paper are listed in its Section 5. For $L = 4, 8, 16, 32$ the 2-norm condition numbers of the interpolation matrices are about 4319, 5058, 3351 and 5037. The largest absolute difference between the three-loop risk and $1/3 + \Phi(L)$ is about $1.11 \times 10^{-14}$. The scripts assert a trajectory error below $10^{-8}$ for the scalar task and below $10^{-9}$ for the copying task; these thresholds serve to detect implementation differences. The gains in Table 2 come from exact rational pairs of rows. Points that coincide in exact arithmetic are not split into two nearby points to estimate a secant.
 
 ## 3. When a check disagrees with the theory
 

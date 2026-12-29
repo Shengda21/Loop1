@@ -1,4 +1,4 @@
-"""Draw Figures 1 and 2 from the JSON files written by exp1-exp4.
+"""Draw Figures 1 to 3 from the JSON files written by exp1-exp4 and exp6.
 
 Each figure is saved as a vector PDF and a 600-dpi PNG in ./figures, once with
 English labels and once with Chinese labels (suffix _zh).
@@ -20,6 +20,7 @@ exp1 = json.loads((exp_dir / "exp1_exact_and_bounds_results.json").read_text(enc
 exp2 = json.loads((exp_dir / "exp2_perturbation_and_network_results.json").read_text(encoding="utf-8"))
 exp3 = json.loads((exp_dir / "exp3_gpu_training_dynamics_results.json").read_text(encoding="utf-8"))
 exp4 = json.loads((exp_dir / "exp4_ring_reset_and_threshold_results.json").read_text(encoding="utf-8"))
+exp6 = json.loads((exp_dir / "exp6_sum_initial_state_and_depth_results.json").read_text(encoding="utf-8"))
 
 plt.rcParams.update({
     "font.family": "serif",
@@ -28,7 +29,7 @@ plt.rcParams.update({
     "font.size": 10,
     "axes.labelsize": 10.5,
     "axes.titlesize": 10.8,
-    "legend.fontsize": 8.0,
+    "legend.fontsize": 9.0,
     "xtick.labelsize": 9.2,
     "ytick.labelsize": 9.2,
     "axes.linewidth": 0.9,
@@ -94,6 +95,7 @@ def plot_fig1(lang="en"):
         plt.rcParams["font.serif"] = ["Times New Roman", "DejaVu Serif"]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.45), dpi=600)
+    below = dict(loc="upper center", bbox_to_anchor=(0.5, -0.17), frameon=True, edgecolor="#cccccc", fontsize=9.0)
     fig.subplots_adjust(wspace=0.24, left=0.07, right=0.98, top=0.90, bottom=0.14)
 
     # Panel (a)
@@ -118,7 +120,7 @@ def plot_fig1(lang="en"):
         label=r"全域增益粗界 $A_3/(1+\sqrt{2}L)^2$" if is_zh else r"Coarse global bound $A_3/(1+\sqrt{2}L)^2$"
     )
     ax1.axvline(L_star, color="#555555", lw=1.0, ls=":")
-    ax1.text(L_star * 1.05, 1.8e-5, rf"$L_*\approx {L_star:.2f}$", fontsize=8.5, color="#333333")
+    ax1.text(L_star * 1.05, 1.8e-5, rf"$L_*\approx {L_star:.2f}$", fontsize=9.0, color="#333333")
 
     ax1.scatter(
         L_const, d3_const, marker="*", s=105, facecolor="#ffd92f", edgecolor="#7f0000",
@@ -139,7 +141,7 @@ def plot_fig1(lang="en"):
     ax1.set_ylabel(r"超额训练风险 $\Delta_3 = R_3 - B_3$" if is_zh else r"Excess training risk $\Delta_3 = R_3 - B_3$")
     ax1.set_title(r"(a) 三圈监督超额风险下界与可达性 ($K=3$)" if is_zh else r"(a) Excess risk lower bounds and attainability ($K=3$)")
     ax1.grid(True, which="major", ls=":", lw=0.5, alpha=0.6)
-    ax1.legend(loc="upper right", frameon=True, framealpha=0.93, edgecolor="#cccccc", fontsize=7.8)
+    ax1.legend(ncol=2, columnspacing=1.0, handlelength=1.8, **below)
 
     # Panel (b)
     ax2.axhline(
@@ -178,10 +180,7 @@ def plot_fig1(lang="en"):
     ax2.set_ylabel("一步状态扰动响应 RMS" if is_zh else "One-step perturbation response RMS")
     ax2.set_title("(b) 超额风险缩小时的一步状态扰动敏感性" if is_zh else "(b) State sensitivity as excess training error shrinks")
     ax2.grid(True, which="major", ls=":", lw=0.5, alpha=0.6)
-    ax2.legend(
-        loc="lower left", frameon=True, framealpha=0.93, edgecolor="#cccccc",
-        fontsize=7.4, borderpad=0.35, labelspacing=0.30
-    )
+    ax2.legend(ncol=2, columnspacing=1.0, handlelength=1.8, **below)
 
     suffix = "_zh" if is_zh else ""
     fig.savefig(fig_dir / f"fig1_tradeoff_and_sensitivity{suffix}.pdf", bbox_inches="tight")
@@ -220,7 +219,7 @@ def plot_fig2(lang="en"):
     ax1.text(
         4.14, 1.5e-5,
         r"首个保持圈 $K_{\min}=r+1=4$" if is_zh else r"First retention loop $K_{\min}=r+1=4$",
-        fontsize=8.5, color="#333333"
+        fontsize=9.0, color="#333333"
     )
 
     ax1.set_yscale("log")
@@ -231,7 +230,7 @@ def plot_fig2(lang="en"):
     ax1.set_ylabel("单圈测试均方误差（对数坐标）" if is_zh else "Per-loop test mean-squared error (log scale)")
     ax1.set_title(r"(a) 两组总体最优构造在第 $r+1$ 圈分叉 ($r=3$)" if is_zh else r"(a) Constructive optima split at loop $r+1$ ($r=3$, Thm. 3)")
     ax1.grid(True, which="major", ls=":", lw=0.5, alpha=0.6)
-    ax1.legend(loc="center right", frameon=True, framealpha=0.93, edgecolor="#cccccc", fontsize=7.9)
+    ax1.legend(loc="center right", frameon=True, framealpha=0.93, edgecolor="#cccccc", fontsize=9.0)
 
     for r_val, color, marker, offset in [(2, "#2166ac", "o", -0.04), (3, "#d95f02", "s", 0.04)]:
         r_dict = exp3["3B_copying_prefix_phase_transition"][f"r={r_val}"]
@@ -255,13 +254,13 @@ def plot_fig2(lang="en"):
     ax2.axvline(3.5, color="#d95f02", lw=1.0, ls="--")
     ax2.text(
         0.95, 2.5e-9,
-        r"$r=2$: $K=3$ 处保持率 $0\%\rightarrow 100\%$" if is_zh else r"$r=2$: 0% $\rightarrow$ 100% hold at $K=3$",
-        fontsize=8.2, color="#2166ac"
+        r"$r=2$: $K=3$ 处" + "\n" + r"保持率 $0\%\rightarrow 100\%$" if is_zh else r"$r=2$: 0% $\rightarrow$ 100%" + "\n" + r"hold at $K=3$",
+        fontsize=9.0, color="#2166ac"
     )
     ax2.text(
         3.58, 5e-9,
-        r"$r=3$: $K=4$ 处" + "\n" + r"保持率 $0\%\rightarrow 100\%$" if is_zh else "r=3: 0% -> 100%\nhold at K=4",
-        fontsize=8.2, color="#b34700"
+        r"$r=3$: $K=4$ 处" + "\n" + r"保持率 $0\%\rightarrow 100\%$" if is_zh else r"$r=3$: 0% $\rightarrow$ 100%" + "\n" + r"hold at $K=4$",
+        fontsize=9.0, color="#b34700"
     )
 
     ax2.set_yscale("log")
@@ -272,7 +271,7 @@ def plot_fig2(lang="en"):
     ax2.set_ylabel(r"未见长环 $n'=9$ 第 $H=15$ 圈测试 MSE" if is_zh else r"Test MSE at depth $H=15$ on longer ring $n'=9$")
     ax2.set_title(r"(b) 不同监督前缀 $K$ 下的深度与环长外推转变" if is_zh else r"(b) Empirical depth/length extrapolation transition across $K$")
     ax2.grid(True, which="major", ls=":", lw=0.5, alpha=0.6)
-    ax2.legend(loc="upper right", frameon=True, framealpha=0.93, edgecolor="#cccccc", fontsize=7.9)
+    ax2.legend(loc="upper right", frameon=True, framealpha=0.93, edgecolor="#cccccc", fontsize=9.0)
 
     suffix = "_zh" if is_zh else ""
     fig.savefig(fig_dir / f"fig2_copying_extrapolation{suffix}.pdf", bbox_inches="tight")
@@ -280,8 +279,50 @@ def plot_fig2(lang="en"):
     plt.close(fig)
 
 
-plot_fig1("en")
-plot_fig2("en")
-plot_fig1("zh")
-plot_fig2("zh")
+def plot_fig3(lang="en"):
+    is_zh = (lang == "zh")
+    if is_zh:
+        plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "DejaVu Sans"]
+        plt.rcParams["font.family"] = "sans-serif"
+        plt.rcParams["axes.unicode_minus"] = False
+    else:
+        plt.rcParams["font.family"] = "serif"
+        plt.rcParams["font.serif"] = ["Times New Roman", "DejaVu Serif"]
+
+    series = [
+        ("z0_0",           r"$z^0=0$",    "#4d4d4d", "o", "-"),
+        ("z0_0.01",        r"$z^0=0.01$", "#b2182b", "v", "-"),
+        ("z0_0.05",        r"$z^0=0.05$", "#ef8a62", "^", "-"),
+        ("z0_0.2",         r"$z^0=0.2$",  "#67a9cf", "D", "-"),
+        ("z0_0.5",         r"$z^0=0.5$",  "#2166ac", "s", "-"),
+        ("indicator",      "首圈指示" if is_zh else "First-loop indicator", "#1b7837", "P", "--"),
+        ("hidden_channel", "一个无监督坐标" if is_zh else "One unsupervised coordinate", "#762a83", "X", "--"),
+    ]
+    loops = np.arange(1, 16)
+    fig, ax = plt.subplots(figsize=(7.2, 4.3), dpi=600)
+    ax.axvspan(0.6, 3.5, color="#e0ecf4", alpha=0.45, label="受监督的圈" if is_zh else "Supervised loops")
+    for key, label, color, marker, ls in series:
+        med = np.maximum(1e-11, np.array(exp6["settings"][key]["median_mse_by_loop"]))
+        ax.plot(loops, med, marker=marker, markersize=5, color=color, lw=1.5, ls=ls, label=label)
+    ax.axhline(1e-3, color="#555555", lw=1.0, ls=":")
+    ax.text(10.6, 1.5e-3, r"保持判据 $10^{-3}$" if is_zh else r"retention threshold $10^{-3}$", fontsize=9.0, color="#333333", va="bottom")
+    ax.set_yscale("log")
+    ax.set_xlim(0.6, 15.4)
+    ax.set_ylim(1e-11, 10.0)
+    ax.set_xticks(range(1, 16))
+    ax.set_xlabel(r"圈数 $t$（训练环 $n=4$）" if is_zh else r"Loop $t$ (training ring, $n=4$)")
+    ax.set_ylabel("各圈均方误差的中位数（48 个模型）" if is_zh else "Median mean squared error (48 models)")
+    ax.grid(True, which="major", ls=":", lw=0.5, alpha=0.6)
+    ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=True, edgecolor="#cccccc", fontsize=9.0)
+
+    suffix = "_zh" if is_zh else ""
+    fig.savefig(fig_dir / f"fig3_sum_depth{suffix}.pdf", bbox_inches="tight")
+    fig.savefig(fig_dir / f"fig3_sum_depth{suffix}.png", dpi=600, bbox_inches="tight")
+    plt.close(fig)
+
+
+for lang in ("en", "zh"):
+    plot_fig1(lang)
+    plot_fig2(lang)
+    plot_fig3(lang)
 print("Figures written to", fig_dir)

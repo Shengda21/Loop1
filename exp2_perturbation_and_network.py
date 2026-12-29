@@ -2,7 +2,7 @@
 
 All computations use float64 PyTorch on one CPU thread; no parameter is trained.
 
-  2A. Table 1 for L in {4, 8, 16, 32, 64} on the width-32 block of Eq. (20),
+  2A. Table 2 for L in {4, 8, 16, 32, 64} on the width-32 block of Eq. (20),
       and the same risk on rings of length n in {4, 6, 8, 10}.
   2B. One-step responses of the constructed block to three perturbations:
         - the reference pullback xi = u^{T-1} - z^{T-1} used in Theorem 1;
@@ -130,7 +130,7 @@ def build_scalar_sum_transformer(L):
 results = {"torch_version": torch.__version__}
 
 # ==============================================================================
-# 2A and 2B: Table 1, ring-length invariance, and perturbation responses
+# 2A and 2B: Table 2, ring-length invariance, and perturbation responses
 # ==============================================================================
 table1_rows = []
 perturbation_rows = []
