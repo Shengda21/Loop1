@@ -49,3 +49,7 @@ Scripts and result files use `lap` in some variable names and JSON keys; it deno
 ## Verification protocol
 
 [VERIFICATION.md](VERIFICATION.md) describes the two verification scripts step by step: the data layout, the order of the computations, the numerical settings, and what to inspect when a check fails.
+
+## License
+
+The code is released under the [MIT License](LICENSE).
