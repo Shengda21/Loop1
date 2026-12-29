@@ -9,7 +9,7 @@ The paper characterizes when a weight-shared update trained against the final ta
 - Python 3.10 or later
 - PyTorch (float64 is used throughout), NumPy, SciPy, Matplotlib; see `requirements.txt`
 
-`verify_exact.py` needs only the Python standard library. The software versions used for the reported numbers are listed in Section 5 of the paper. The verification scripts and `exp1`, `exp2` and `exp4` run on a CPU in a few minutes. `exp3` trains 60 small models for the scalar task and 90 for the copying task, `exp5` trains 192 and 90, `exp6` trains 384 for the scalar task, and all three use a GPU when one is available.
+`verify_exact.py` needs only the Python standard library. The software versions used for the reported numbers are listed in Section 5 of the paper. The verification scripts and `exp1`, `exp2` and `exp4` run on a CPU in a few minutes. `exp3` trains 60 small models for the scalar task and 90 for the copying task, `exp5` trains 192 and 90, `exp6` trains 576 for the scalar task, and all three use a GPU when one is available.
 
 ## Usage
 
@@ -41,7 +41,7 @@ python generate_figures.py
 | `exp3_gpu_training_dynamics.py` | AdamW training on scalar summation (48 runs, 84 evaluation records, and two controls) and on copying with supervised prefix $K = 1,\dots,r+2$ | Figures 1 and 2 |
 | `exp4_ring_reset_and_threshold.py` | Threshold $3L(L-1)^2 = 5$, $L_* \approx 1.92941823$; exact check at $L = 2$; $A_4$ for several constant initial states; whole-ring reset perturbation against random directions of equal norm | Theorem 2, Remarks 1 and 2 |
 | `exp5_controls_and_same_length.py` | Scalar summation under one training protocol for four variants: the baseline, a first-loop indicator, the initial state $z^0 = 1/2$, and one unsupervised state coordinate; copying models unrolled to depth 15 on the training ring and on a ring of length 9 | Section 5 (copying; the scalar runs are repeated in `exp6`) |
-| `exp6_sum_initial_state_and_depth.py` | Scalar summation with the initial states $z^0 \in \{0, 0.01, 0.05, 0.2, 0.5\}$, a first-loop indicator, and one unsupervised state coordinate; each model unrolled to loop 15; a control with the predecessor biases initialized at zero | Proposition 4, Table 3, Figure 3 |
+| `exp6_sum_initial_state_and_depth.py` | Scalar summation with the initial states $z^0 \in \{0, 0.01, 0.05, 0.2, 0.5, 0.95\}$, a first-loop indicator, and one unsupervised state coordinate; each model unrolled to loop 15; runs with four and six supervised loops; a control with the predecessor biases initialized at zero | Propositions 4 and 5, Table 3, Figure 3 |
 | `generate_figures.py` | Figures 1 to 3 with English and Chinese labels | Figures 1 to 3 |
 
 Scripts and result files use `lap` in some variable names and JSON keys; it denotes one loop of the shared block.

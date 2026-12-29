@@ -253,7 +253,7 @@ def plot_fig2(lang="en"):
     ax2.axvline(2.5, color="#2166ac", lw=1.0, ls=":")
     ax2.axvline(3.5, color="#d95f02", lw=1.0, ls="--")
     ax2.text(
-        0.95, 2.5e-9,
+        0.95, 2.5e-7,
         r"$r=2$: $K=3$ 处" + "\n" + r"保持率 $0\%\rightarrow 100\%$" if is_zh else r"$r=2$: 0% $\rightarrow$ 100%" + "\n" + r"hold at $K=3$",
         fontsize=9.0, color="#2166ac"
     )
@@ -271,7 +271,7 @@ def plot_fig2(lang="en"):
     ax2.set_ylabel(r"未见长环 $n'=9$ 第 $H=15$ 圈测试 MSE" if is_zh else r"Test MSE at depth $H=15$ on longer ring $n'=9$")
     ax2.set_title(r"(b) 不同监督前缀 $K$ 下的深度与环长外推转变" if is_zh else r"(b) Empirical depth/length extrapolation transition across $K$")
     ax2.grid(True, which="major", ls=":", lw=0.5, alpha=0.6)
-    ax2.legend(loc="upper right", frameon=True, framealpha=0.93, edgecolor="#cccccc", fontsize=9.0)
+    ax2.legend(loc="lower left", frameon=True, framealpha=0.93, edgecolor="#cccccc", fontsize=9.0)
 
     suffix = "_zh" if is_zh else ""
     fig.savefig(fig_dir / f"fig2_copying_extrapolation{suffix}.pdf", bbox_inches="tight")
@@ -295,6 +295,7 @@ def plot_fig3(lang="en"):
         ("z0_0.05",        r"$z^0=0.05$", "#ef8a62", "^", "-"),
         ("z0_0.2",         r"$z^0=0.2$",  "#67a9cf", "D", "-"),
         ("z0_0.5",         r"$z^0=0.5$",  "#2166ac", "s", "-"),
+        ("z0_0.95",        r"$z^0=0.95$", "#01665e", "h", "-"),
         ("indicator",      "首圈指示" if is_zh else "First-loop indicator", "#1b7837", "P", "--"),
         ("hidden_channel", "一个无监督坐标" if is_zh else "One unsupervised coordinate", "#762a83", "X", "--"),
     ]

@@ -1,28 +1,32 @@
 """Experiment 6: the sum task beyond the supervised depth, and near-collisions.
 
-Scalar two-predecessor sum, K = 3 supervised loops, n = 4, width 32, with the
-training protocol of Experiment 3A: AdamW, 2500 full-batch steps over the 16
+Scalar two-predecessor sum, n = 4, width 32, K = 3 supervised loops unless
+stated otherwise, with the training protocol of Experiment 3A: AdamW, 2500 full-batch steps over the 16
 sign configurations, learning rate 3e-3 with cosine decay to 1e-5, gradient
 clipping at 5, eight weight-decay values and six seeds (48 runs per setting).
 
 Settings
     z0_0            context (11), z^0 = 0                         A_3 = 1/15
-    z0_0.01, z0_0.05, z0_0.2, z0_0.5
+    z0_0.01, z0_0.05, z0_0.2, z0_0.5, z0_0.95
                     constant initial state z^0 = h                A_3 = 0
     indicator       first-loop indicator added to the context     A_3 = 0
     hidden_channel  one unsupervised state coordinate             A_3 = 0
     z0_0_zero_bias  as z0_0, with the predecessor biases of the
                     attention heads initialized at zero
+    z0_0_K4         as z0_0, with K = 4 supervised loops
+    hidden_channel_K4, hidden_channel_K6
+                    as hidden_channel, with K = 4 and K = 6
 
-In all settings except the last, the predecessor biases start at
+In all settings except z0_0_zero_bias, the predecessor biases start at
 (-log 3, log 3, 0, 0), the values used by the construction of Proposition 3.
 
 For a small shift h the contexts of loops 1 and 3 no longer coincide, so
-A_3 = 0, but they lie at distance h. An update with secant gain L then has
-D_3 >= (1 - L h)_+^2 / 15, and the conflict is removed only at gain L >= 1/h.
+A_3 = 0, but they lie at distance h. By Proposition 4 an update with
+visited-point gain L then has Delta_3 >= (1 - L h)_+^2 Phi(L), and a zero
+excess risk requires L >= 1/h.
 
 Each trained model is unrolled for 15 loops on the training ring. The script
-records the excess risk Delta_3, the visited-point secant gain over the three
+records the excess risk Delta_K, the visited-point secant gain over the K
 supervised loops, and the mean squared error of every loop. A run is counted
 as retaining the target if the error of loops 2 to 15 stays below 1e-3.
 
@@ -114,21 +118,28 @@ class LoopedBlock(nn.Module):
 
 
 n = 4
-K_TRAIN = 3
 H_EVAL = 15
 X_sum = torch.tensor(signs(n), dtype=torch.float64, device=device)
 Y_sum = X_sum.roll(1, dims=1) + X_sum.roll(2, dims=1)
-B_3 = 1.0 / 3.0
+
+def setting(n_hidden=0, indicator=False, z0=0.0, zero_bias_init=False, K=3):
+    return {"n_hidden": n_hidden, "indicator": indicator, "z0": z0,
+            "zero_bias_init": zero_bias_init, "K": K}
+
 
 SETTINGS = {
-    "z0_0":           {"n_hidden": 0, "indicator": False, "z0": 0.0,  "zero_bias_init": False},
-    "z0_0.01":        {"n_hidden": 0, "indicator": False, "z0": 0.01, "zero_bias_init": False},
-    "z0_0.05":        {"n_hidden": 0, "indicator": False, "z0": 0.05, "zero_bias_init": False},
-    "z0_0.2":         {"n_hidden": 0, "indicator": False, "z0": 0.2,  "zero_bias_init": False},
-    "z0_0.5":         {"n_hidden": 0, "indicator": False, "z0": 0.5,  "zero_bias_init": False},
-    "indicator":      {"n_hidden": 0, "indicator": True,  "z0": 0.0,  "zero_bias_init": False},
-    "hidden_channel": {"n_hidden": 1, "indicator": False, "z0": 0.0,  "zero_bias_init": False},
-    "z0_0_zero_bias": {"n_hidden": 0, "indicator": False, "z0": 0.0,  "zero_bias_init": True},
+    "z0_0":              setting(),
+    "z0_0.01":           setting(z0=0.01),
+    "z0_0.05":           setting(z0=0.05),
+    "z0_0.2":            setting(z0=0.2),
+    "z0_0.5":            setting(z0=0.5),
+    "z0_0.95":           setting(z0=0.95),
+    "indicator":         setting(indicator=True),
+    "hidden_channel":    setting(n_hidden=1),
+    "z0_0_zero_bias":    setting(zero_bias_init=True),
+    "z0_0_K4":           setting(K=4),
+    "hidden_channel_K4": setting(n_hidden=1, K=4),
+    "hidden_channel_K6": setting(n_hidden=1, K=6),
 }
 
 
@@ -149,15 +160,17 @@ def rollout(model, cfg, depth):
 def evaluate(model, cfg):
     traj = rollout(model, cfg, H_EVAL)
     mse = [float((traj[k][..., 0] - Y_sum).square().mean()) for k in range(1, H_EVAL + 1)]
-    R3 = sum(mse[:K_TRAIN]) / K_TRAIN
+    K = cfg["K"]
+    # Only the first loop lacks information: B_K = 1/K.
+    excess = max(0.0, sum(mse[:K]) / K - 1.0 / K)
 
-    # Secant gain of the supervised output over the inputs visited in the three
+    # Secant gain of the supervised output over the inputs visited in the K
     # supervised loops. Inputs are compared within one class of static features
     # (x_i, x_{i-1}, indicator), and the distance is the max-norm on the states
     # of positions i and i-1.
     x_prev = X_sum.roll(1, dims=1)
     keys, pts, outs = [], [], []
-    for k in range(1, K_TRAIN + 1):
+    for k in range(1, K + 1):
         flag = 1.0 if (cfg["indicator"] and k == 1) else 0.0
         zc = traj[k - 1]
         keys.append(((X_sum + 1) + (x_prev + 1) * 2 + flag * 8).reshape(-1))
@@ -173,7 +186,7 @@ def evaluate(model, cfg):
         if ok.any():
             gain = max(gain, float((diff[ok] / dist[ok]).max()))
 
-    return {"R3": R3, "Delta3": max(0.0, R3 - B_3), "Lambda_vis": gain,
+    return {"Delta_K": excess, "Lambda_vis": gain,
             "mse_by_loop": mse, "retained": max(mse[1:]) < 1e-3}
 
 
@@ -200,8 +213,8 @@ for name in selected:
             sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=2500, eta_min=1e-5)
             for _ in range(2500):
                 opt.zero_grad()
-                traj = rollout(model, cfg, K_TRAIN)
-                loss = sum((traj[k][..., 0] - Y_sum).square().mean() for k in range(1, K_TRAIN + 1)) / K_TRAIN
+                traj = rollout(model, cfg, cfg["K"])
+                loss = sum((traj[k][..., 0] - Y_sum).square().mean() for k in range(1, cfg["K"] + 1)) / cfg["K"]
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
                 opt.step()
@@ -211,20 +224,21 @@ for name in selected:
             runs.append(rec)
 
     summary = {
-        "Delta3_min": min(r["Delta3"] for r in runs),
-        "Delta3_median": median(r["Delta3"] for r in runs),
-        "Delta3_max": max(r["Delta3"] for r in runs),
+        "K": cfg["K"],
+        "Delta_K_min": min(r["Delta_K"] for r in runs),
+        "Delta_K_median": median(r["Delta_K"] for r in runs),
+        "Delta_K_max": max(r["Delta_K"] for r in runs),
         "Lambda_vis_min": min(r["Lambda_vis"] for r in runs),
         "Lambda_vis_median": median(r["Lambda_vis"] for r in runs),
         "Lambda_vis_max": max(r["Lambda_vis"] for r in runs),
         "median_mse_by_loop": [median(r["mse_by_loop"][k] for r in runs) for k in range(H_EVAL)],
         "retained": sum(r["retained"] for r in runs),
-        "Delta3_median_by_wd": {str(wd): median(r["Delta3"] for r in runs if r["wd"] == wd) for wd in wd_list},
+        "Delta_K_median_by_wd": {str(wd): median(r["Delta_K"] for r in runs if r["wd"] == wd) for wd in wd_list},
         "retained_by_wd": {str(wd): sum(r["retained"] for r in runs if r["wd"] == wd) for wd in wd_list},
         "runs": runs,
     }
     results["settings"][name] = summary
-    print(f"{name:15s} Delta3 median {summary['Delta3_median']:.3e} | gain median "
+    print(f"{name:18s} Delta_K median {summary['Delta_K_median']:.3e} | gain median "
           f"{summary['Lambda_vis_median']:.2f} | loop-4 MSE median {summary['median_mse_by_loop'][3]:.3e} | "
           f"retained {summary['retained']}/48 [{time.time()-t0:.0f}s]", flush=True)
 
